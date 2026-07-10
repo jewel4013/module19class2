@@ -15,5 +15,6 @@ Route::get('/apicheck', function(){
         'status' => '200'
     ]);
 });
-
+Route::get('/product', [ProductController::class, 'index']);
+Route::get('product/{product}', [ProductController::class, 'show']);
 Route::post('/product', [ProductController::class, 'store']);

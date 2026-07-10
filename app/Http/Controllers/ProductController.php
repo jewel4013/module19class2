@@ -12,7 +12,20 @@ class ProductController extends Controller
      */
     public function index()
     {
-        //
+        $produts = Product::get();
+
+        if($produts->isEmpty()){
+            return response()->json([
+                'message' => 'Products not found',
+                'data' => '',
+                'status' => 204
+            ]);
+        }
+        return response()->json([
+            'message' => 'Products found',
+                'data' => $produts,
+                'status' => 200
+        ]);
     }
 
     /**
@@ -53,7 +66,11 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        //
+        return response()->json([
+            'message' => 'Product showing',
+            'data' => $product,
+            'status' => 200
+        ]);
     }
 
     /**
