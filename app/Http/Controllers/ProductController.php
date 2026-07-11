@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use PhpParser\Node\Stmt\TryCatch;
 
 class ProductController extends Controller
 {
@@ -41,24 +44,41 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        $product = [
-            'name'=> $request->name,
-            'description' => $request->description,
-            'price' => $request->price,
-        ];
+        try{
+            $request->validate([
+                'name' => 'required',
+                'description' => 'required',
+                'price' => 'required',
+                'product_image' => 'required',
+            ]);
+            
+            $product = [
+                'name'=> $request->name,
+                'description' => $request->description,
+                'price' => $request->price,
+            ];
 
-        if($request->hasFile('product_image')){
-            $path = $request->file('product_image')->store('public/products');
-            $product['product_image'] = $path;
+            if($request->hasFile('product_image')){
+                $path = $request->file('product_image')->store('public/products');
+                $product['product_image'] = $path;
+            }
+            $product = Product::create($product);
+            $product->product_image = $product->product_image_url;
+
+            return response()->json([
+                'message' => 'Product created',
+                'data' => $product,
+                'status' => 200,
+            ]);
+        }catch(ValidationException $e){
+            return response()->json([
+                'message' => 'Validation Error',
+                'data' => $e->errors(),
+                'status' => 401
+            ]);
         }
-        $product = Product::create($product);
-        $product->product_image = $product->product_image_url;
 
-        return response()->json([
-            'message' => 'Product created',
-            'data' => $product,
-            'status' => 200,
-        ]);
+        
     }
 
     /**
@@ -86,7 +106,26 @@ class ProductController extends Controller
      */
     public function update(Request $request, Product $product)
     {
-        //
+        $productUpdate = [
+            'name'=> $request->name,
+            'description' => $request->description,
+            'price' => $request->price,
+        ];
+         if($request->hasFile('product_image')){
+            $path = $request->file('product_image')->store('public/products');
+            $product['product_image'] = $path;
+        }
+
+        $product->update($productUpdate);
+
+        return response()->json([
+            'message' => 'Product Update success',
+            'data' => $product,
+            'status' => 200
+        ]);
+
+
+
     }
 
     /**
@@ -94,6 +133,16 @@ class ProductController extends Controller
      */
     public function destroy(Product $product)
     {
-        //
+        if($product->product_image){
+            Storage::delete($product->product_image);
+        }
+
+        $product->delete();
+
+        return response()->json([
+            'message' => 'Product Deleted',
+            'data' => '',
+            'status' => 204
+        ]);
     }
 }
