@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -15,7 +16,7 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $produts = Product::get();
+        $produts = ProductResource::collection(Product::get());
 
         if($produts->isEmpty()){
             return response()->json([
@@ -49,7 +50,7 @@ class ProductController extends Controller
                 'name' => 'required',
                 'description' => 'required',
                 'price' => 'required',
-                'product_image' => 'required',
+                'product_image' => 'required|image|mimes:jpeg,png,jpg,svg|max:2048'
             ]);
             
             $product = [
@@ -67,7 +68,7 @@ class ProductController extends Controller
 
             return response()->json([
                 'message' => 'Product created',
-                'data' => $product,
+                'data' => new ProductResource($product),
                 'status' => 200,
             ]);
         }catch(ValidationException $e){
@@ -86,9 +87,10 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
+        $product->product_image = $product->product_image_url;
         return response()->json([
             'message' => 'Product showing',
-            'data' => $product,
+            'data' => new ProductResource($product),
             'status' => 200
         ]);
     }
