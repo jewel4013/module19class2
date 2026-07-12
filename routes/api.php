@@ -20,8 +20,12 @@ Route::get('/apicheck', function(){
         'status' => '200'
     ]);
 });
-Route::get('/product', [ProductController::class, 'index']);
-Route::get('/product/{product}', [ProductController::class, 'show']);
-Route::post('/product', [ProductController::class, 'store']);
-Route::put('/product/{product}', [ProductController::class, 'update']);
-Route::delete('/product/{product}', [ProductController::class, 'destroy']);
+
+Route::middleware('auth:sanctum')->group(function(){
+    Route::get('/logout', [AuthController::class, 'logout']);
+    Route::get('/product', [ProductController::class, 'index']);
+    Route::get('/product/{product}', [ProductController::class, 'show']);
+    Route::post('/product', [ProductController::class, 'store']);
+    Route::put('/product/{product}', [ProductController::class, 'update']);
+    Route::delete('/product/{product}', [ProductController::class, 'destroy']); 
+});

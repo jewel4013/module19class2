@@ -70,5 +70,12 @@ class AuthController extends Controller
                 'status' => 401
             ]);
         }
-    }   
+    }
+    public function logout(Request $request){        
+        $request->user()->currentAccessToken()->delete();
+        return response()->json([
+            'message' => 'Logout success',
+            'status' => 200
+        ]);
+    }
 }

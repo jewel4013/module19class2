@@ -14,9 +14,21 @@ class ProductController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request) 
     {
-        $produts = ProductResource::collection(Product::get());
+        $query = Product::query();
+        if($request->has('name')){
+            $query->where('name', 'like', '%'.$request->name.'%');
+        }
+        if($request->has('min_price')){
+            $query->where('price', '>=', $request->min_price);
+        }
+        if($request->has('max_price')){
+            $query->where('price', '<=', $request->max_price);
+        }
+        // $qeryData = $query->get();
+        $qeryData = $query->paginate(3);
+        $produts = ProductResource::collection($qeryData);
 
         if($produts->isEmpty()){
             return response()->json([
